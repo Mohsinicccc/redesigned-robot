@@ -1,0 +1,11 @@
+# Your real trade log is personal — keep it out of version control.
+trades.csv
+*.local.csv
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+.DS_Store
+.claude/settings.local.json
