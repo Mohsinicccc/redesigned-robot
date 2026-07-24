@@ -61,6 +61,14 @@ python3 journal.py --log demo.csv stats
 P/L is `(exit - entry) * size` for longs and the negative of that for shorts, expressed
 in units of the quote currency.
 
+## Running the tests
+
+```bash
+python3 -m unittest -v
+```
+
+The suite uses only `unittest` from the standard library, so there's nothing to install.
+
 ## Strategy notes
 
 `forex_day_trading_strategy.png` is the strategy diagram this journal is meant to
