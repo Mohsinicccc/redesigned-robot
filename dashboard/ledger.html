@@ -1,0 +1,1046 @@
+<title>The daily ledger</title>
+
+<style>
+  :root {
+    --ground: #E9EDF1;
+    --surface: #FDFEFF;
+    --surface-sunk: #E2E8EE;
+    --ink: #16202B;
+    --ink-soft: #3D4E5E;
+    --muted: #64788A;
+    --hairline: #C9D4DE;
+    --hairline-soft: #DCE3EA;
+    --brass: #8A6212;
+    --brass-bright: #B9821C;
+    --teal: #146254;
+    --rust: #9C3826;
+
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+    --r: 3px;
+    --gap: 20px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0E151B;
+      --surface: #172129;
+      --surface-sunk: #111A21;
+      --ink: #E3EBF2;
+      --ink-soft: #BCCAD6;
+      --muted: #8598A8;
+      --hairline: #2A3945;
+      --hairline-soft: #212D37;
+      --brass: #D9A33C;
+      --brass-bright: #EFBB58;
+      --teal: #4CBBA0;
+      --rust: #DE7259;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #0E151B;
+    --surface: #172129;
+    --surface-sunk: #111A21;
+    --ink: #E3EBF2;
+    --ink-soft: #BCCAD6;
+    --muted: #8598A8;
+    --hairline: #2A3945;
+    --hairline-soft: #212D37;
+    --brass: #D9A33C;
+    --brass-bright: #EFBB58;
+    --teal: #4CBBA0;
+    --rust: #DE7259;
+  }
+
+  :root[data-theme="light"] {
+    --ground: #E9EDF1;
+    --surface: #FDFEFF;
+    --surface-sunk: #E2E8EE;
+    --ink: #16202B;
+    --ink-soft: #3D4E5E;
+    --muted: #64788A;
+    --hairline: #C9D4DE;
+    --hairline-soft: #DCE3EA;
+    --brass: #8A6212;
+    --brass-bright: #B9821C;
+    --teal: #146254;
+    --rust: #9C3826;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* ---------------------------------------------------------- masthead */
+
+  .masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .eyebrow {
+    margin: 0 0 6px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brass);
+  }
+
+  .masthead h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .stamp {
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stamp b { display: block; color: var(--ink-soft); font-weight: 500; }
+
+  /* ------------------------------------------------------------- tiles */
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--hairline);
+    border: 1px solid var(--hairline);
+  }
+
+  .tile {
+    background: var(--surface);
+    padding: 14px 16px;
+  }
+
+  .tile .k {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .tile .v {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .tile .v small { font-size: 14px; color: var(--muted); }
+  .tile.good .v { color: var(--teal); }
+  .tile.warn .v { color: var(--rust); }
+
+  /* ------------------------------------------------------------ layout */
+
+  .columns {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: var(--gap);
+    align-items: start;
+  }
+
+  .stack { display: flex; flex-direction: column; gap: var(--gap); }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--hairline-soft);
+  }
+
+  .panel-head h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: -0.005em;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-body { padding: 16px 18px 18px; }
+
+  /* ------------------------------------------------------------- focus */
+
+  #focus-text {
+    font-family: var(--serif);
+    font-size: 25px;
+    line-height: 1.3;
+    color: var(--ink);
+    outline: none;
+    display: block;
+    min-height: 1.3em;
+    text-wrap: balance;
+  }
+
+  #focus-text:empty::before {
+    content: "Name the one thing that would make today count.";
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  #focus-text:focus-visible {
+    box-shadow: 0 2px 0 var(--brass);
+  }
+
+  .hint {
+    margin: 12px 0 0;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  /* ------------------------------------------------------------- loops */
+
+  ul.list { list-style: none; margin: 0; padding: 0; }
+
+  ul.list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--hairline-soft);
+  }
+
+  ul.list li:last-child { border-bottom: none; }
+
+  .box {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    margin-top: 3px;
+    padding: 0;
+    border: 1.5px solid var(--muted);
+    border-radius: 2px;
+    background: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: border-color 0.12s, background 0.12s;
+  }
+
+  .box:hover { border-color: var(--brass); }
+  .box svg { width: 11px; height: 11px; opacity: 0; }
+  .box[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); }
+  .box[aria-pressed="true"] svg { opacity: 1; }
+
+  .loop-text {
+    flex: 1;
+    outline: none;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  .loop-text:focus-visible { box-shadow: 0 1px 0 var(--brass); }
+  li.done .loop-text { color: var(--muted); text-decoration: line-through; }
+
+  .kill {
+    flex: none;
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 15px;
+    line-height: 1;
+    padding: 2px 4px;
+    opacity: 0;
+    transition: opacity 0.12s, color 0.12s;
+  }
+
+  li:hover .kill, .kill:focus-visible { opacity: 1; }
+  .kill:hover { color: var(--rust); }
+
+  .gh-link {
+    display: block;
+    color: var(--ink-soft);
+    text-decoration: none;
+    line-height: 1.45;
+    border-bottom: 1px solid transparent;
+  }
+
+  .gh-link:hover { color: var(--brass); border-bottom-color: var(--brass); }
+  .gh-link:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+  .gh-meta {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .empty {
+    color: var(--muted);
+    font-size: 13.5px;
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .add {
+    margin-top: 12px;
+    width: 100%;
+    padding: 9px 11px;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface-sunk);
+    border: 1px solid var(--hairline-soft);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  .add::placeholder { color: var(--muted); }
+  .add:focus-visible { border-color: var(--brass); }
+
+  /* ------------------------------------------------------------ habits */
+
+  .tape-scroll { overflow-x: auto; }
+
+  table.tape {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  table.tape th {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 0 8px;
+    text-align: center;
+    width: 30px;
+  }
+
+  table.tape th.name { text-align: left; width: auto; }
+  table.tape th.streak { text-align: right; width: 40px; padding-right: 2px; }
+
+  table.tape td {
+    padding: 4px 0;
+    border-top: 1px solid var(--hairline-soft);
+  }
+
+  .habit-name {
+    outline: none;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    padding-right: 10px;
+  }
+
+  .habit-name:focus-visible { box-shadow: 0 1px 0 var(--brass); }
+
+  .cell {
+    width: 22px;
+    height: 22px;
+    margin: 0 auto;
+    display: block;
+    padding: 0;
+    border: 1px solid var(--hairline);
+    border-radius: 2px;
+    background: var(--surface-sunk);
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+
+  .cell:hover { border-color: var(--brass); }
+  .cell[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); }
+  .cell.today { border-color: var(--brass); border-style: dashed; }
+  .cell.today[aria-pressed="true"] { border-style: solid; }
+
+  .streak-n {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+    padding-right: 2px;
+  }
+
+  .streak-n.hot { color: var(--brass-bright); }
+
+  /* ------------------------------------------------------------- goals */
+
+  .goal { padding: 11px 0; border-bottom: 1px solid var(--hairline-soft); }
+  .goal:last-of-type { border-bottom: none; }
+
+  .goal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .goal-name { outline: none; font-size: 13.5px; color: var(--ink-soft); flex: 1; }
+  .goal-name:focus-visible { box-shadow: 0 1px 0 var(--brass); }
+
+  .goal-n {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .bar {
+    margin-top: 7px;
+    height: 5px;
+    background: var(--surface-sunk);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+    background: var(--brass);
+    border-radius: 3px;
+    transition: width 0.25s ease;
+  }
+
+  .goal-ctl { display: flex; gap: 5px; margin-top: 8px; }
+
+  .step {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 9px;
+    border: 1px solid var(--hairline);
+    border-radius: 2px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .step:hover { border-color: var(--brass); color: var(--brass); }
+
+  /* ------------------------------------------------------------ footer */
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-top: 18px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .note {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    max-width: 58ch;
+    line-height: 1.7;
+  }
+
+  .acts { display: flex; gap: 8px; }
+
+  .btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 7px 13px;
+    border: 1px solid var(--hairline);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn:hover { border-color: var(--brass); color: var(--brass); }
+  .btn:focus-visible, .box:focus-visible, .cell:focus-visible, .step:focus-visible,
+  .kill:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+
+  #toast {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--teal);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  #toast.show { opacity: 1; }
+  #toast.bad { color: var(--rust); }
+
+  @media (max-width: 860px) {
+    .columns { grid-template-columns: 1fr; }
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+    .masthead h1 { font-size: 32px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">Personal ledger</p>
+      <h1>The daily ledger</h1>
+    </div>
+    <div class="stamp">
+      <b id="stamp-date">—</b>
+      <span id="stamp-sub">—</span>
+    </div>
+  </header>
+
+  <section class="tiles" id="tiles"></section>
+
+  <div class="columns">
+
+    <div class="stack">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>From GitHub</h2>
+          <span class="tag" id="gh-tag">not synced</span>
+        </div>
+        <div class="panel-body">
+          <ul class="list" id="gh-list"></ul>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Today</h2>
+          <span class="tag">one thing</span>
+        </div>
+        <div class="panel-body">
+          <div id="focus-text" contenteditable="true" role="textbox" aria-label="Today's single focus"></div>
+          <p class="hint">Click to edit. Saves as you type.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Open loops</h2>
+          <span class="tag" id="loops-tag">—</span>
+        </div>
+        <div class="panel-body">
+          <ul class="list" id="loops"></ul>
+          <input class="add" id="loop-add" placeholder="Add an open loop, then press return" aria-label="Add an open loop">
+        </div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Habits</h2>
+          <span class="tag">last 7 days</span>
+        </div>
+        <div class="panel-body">
+          <div class="tape-scroll">
+            <table class="tape" id="tape"></table>
+          </div>
+          <input class="add" id="habit-add" placeholder="Add a habit" aria-label="Add a habit">
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Goals</h2>
+          <span class="tag">this year</span>
+        </div>
+        <div class="panel-body" id="goals"></div>
+      </section>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <p class="note">
+      Everything lives in this browser only — nothing is sent anywhere. Clearing site
+      data wipes it, so export a copy when it starts holding something you'd miss.
+    </p>
+    <div class="acts">
+      <span id="toast" role="status" aria-live="polite"></span>
+      <button class="btn" id="btn-import">Import</button>
+      <button class="btn" id="btn-export">Export</button>
+    </div>
+  </footer>
+
+  <input type="file" id="file-in" accept="application/json,.json" hidden>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ===== GITHUB DATA START — rewritten by the morning routine ===== */
+  var GITHUB = {
+    "synced": "2026-07-24T07:25:58Z",
+    "repo": "Mohsinicccc/redesigned-robot",
+    "pulls": [
+      {
+        "number": 2,
+        "title": "Merge pull request #1 from Mohsinicccc/add-journal-tests",
+        "branch": "main",
+        "url": "https://github.com/Mohsinicccc/redesigned-robot/pull/2"
+      }
+    ]
+  };
+  /* ===== GITHUB DATA END ===== */
+
+  var KEY = "daily-ledger-v1";
+  var TICK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4L4.6 9L10 3.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function iso(d) {
+    return d.getFullYear() + "-" +
+      String(d.getMonth() + 1).padStart(2, "0") + "-" +
+      String(d.getDate()).padStart(2, "0");
+  }
+
+  function lastDays(n) {
+    var out = [], now = new Date();
+    for (var i = n - 1; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      out.push(d);
+    }
+    return out;
+  }
+
+  function uid() { return Math.random().toString(36).slice(2, 9); }
+
+  var seed = {
+    focus: "",
+    loops: [
+      { id: uid(), text: "Close the stray pull request #2", done: false },
+      { id: uid(), text: "Decide whether redesigned-robot stays public", done: false },
+      { id: uid(), text: "Install the gh CLI", done: false }
+    ],
+    habits: [
+      { id: uid(), name: "Log every trade", days: {} },
+      { id: uid(), name: "Pre-market prep", days: {} },
+      { id: uid(), name: "Weekly review", days: {} }
+    ],
+    goals: [
+      { id: uid(), name: "Ship pull requests", current: 1, target: 10 },
+      { id: uid(), name: "Backtest on real NASDAQ data", current: 0, target: 1 },
+      { id: uid(), name: "Log trades, unbroken days", current: 0, target: 30 }
+    ]
+  };
+
+  var state;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY)) || seed;
+  } catch (e) {
+    state = seed;
+  }
+  ["loops", "habits", "goals"].forEach(function (k) {
+    if (!Array.isArray(state[k])) state[k] = seed[k];
+  });
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function streak(habit) {
+    var n = 0, now = new Date();
+    for (var i = 0; i < 400; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      if (habit.days[iso(d)]) { n++; }
+      else if (i > 0) { break; }
+    }
+    return n;
+  }
+
+  // ------------------------------------------------------------ rendering
+
+  function renderStamp() {
+    var now = new Date();
+    document.getElementById("stamp-date").textContent =
+      now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    document.getElementById("stamp-sub").textContent = iso(now);
+  }
+
+  function renderTiles() {
+    var open = state.loops.filter(function (l) { return !l.done; }).length;
+    var today = iso(new Date());
+    var hitToday = state.habits.filter(function (h) { return h.days[today]; }).length;
+    var best = state.habits.reduce(function (m, h) { return Math.max(m, streak(h)); }, 0);
+    var done = state.goals.reduce(function (s, g) {
+      return s + Math.min(1, g.target ? g.current / g.target : 0);
+    }, 0);
+    var pct = state.goals.length ? Math.round((done / state.goals.length) * 100) : 0;
+
+    var tiles = [
+      { k: "Open loops", v: open, cls: open > 6 ? "warn" : "" },
+      { k: "Habits today", v: hitToday + "<small> / " + state.habits.length + "</small>",
+        cls: state.habits.length && hitToday === state.habits.length ? "good" : "" },
+      { k: "Best streak", v: best + "<small> d</small>", cls: best >= 3 ? "good" : "" },
+      { k: "Goal progress", v: pct + "<small>%</small>", cls: "" }
+    ];
+
+    document.getElementById("tiles").innerHTML = tiles.map(function (t) {
+      return '<div class="tile ' + t.cls + '"><div class="k">' + t.k +
+        '</div><div class="v">' + t.v + "</div></div>";
+    }).join("");
+  }
+
+  function renderLoops() {
+    var ul = document.getElementById("loops");
+    ul.innerHTML = "";
+    var open = 0;
+
+    state.loops.forEach(function (loop) {
+      if (!loop.done) open++;
+      var li = document.createElement("li");
+      if (loop.done) li.className = "done";
+
+      var box = document.createElement("button");
+      box.className = "box";
+      box.type = "button";
+      box.setAttribute("aria-pressed", String(!!loop.done));
+      box.setAttribute("aria-label", (loop.done ? "Reopen" : "Complete") + ": " + loop.text);
+      box.innerHTML = TICK;
+      box.addEventListener("click", function () {
+        loop.done = !loop.done;
+        save(); renderLoops(); renderTiles();
+      });
+
+      var txt = document.createElement("div");
+      txt.className = "loop-text";
+      txt.contentEditable = "true";
+      txt.textContent = loop.text;
+      txt.addEventListener("input", function () { loop.text = txt.textContent; save(); });
+
+      var kill = document.createElement("button");
+      kill.className = "kill";
+      kill.type = "button";
+      kill.textContent = "×";
+      kill.setAttribute("aria-label", "Delete: " + loop.text);
+      kill.addEventListener("click", function () {
+        state.loops = state.loops.filter(function (l) { return l.id !== loop.id; });
+        save(); renderLoops(); renderTiles();
+      });
+
+      li.appendChild(box); li.appendChild(txt); li.appendChild(kill);
+      ul.appendChild(li);
+    });
+
+    document.getElementById("loops-tag").textContent =
+      open + " open / " + state.loops.length;
+  }
+
+  function renderTape() {
+    var days = lastDays(7);
+    var today = iso(new Date());
+    var table = document.getElementById("tape");
+    table.innerHTML = "";
+
+    var head = document.createElement("tr");
+    head.innerHTML = '<th class="name">Habit</th>' +
+      days.map(function (d) {
+        return "<th>" + d.toLocaleDateString(undefined, { weekday: "narrow" }) +
+          "<br>" + d.getDate() + "</th>";
+      }).join("") + '<th class="streak">Run</th>';
+    table.appendChild(head);
+
+    state.habits.forEach(function (habit) {
+      var tr = document.createElement("tr");
+
+      var nameCell = document.createElement("td");
+      var name = document.createElement("div");
+      name.className = "habit-name";
+      name.contentEditable = "true";
+      name.textContent = habit.name;
+      name.addEventListener("input", function () { habit.name = name.textContent; save(); });
+      nameCell.appendChild(name);
+      tr.appendChild(nameCell);
+
+      days.forEach(function (d) {
+        var key = iso(d);
+        var td = document.createElement("td");
+        var cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cell" + (key === today ? " today" : "");
+        cell.setAttribute("aria-pressed", String(!!habit.days[key]));
+        cell.setAttribute("aria-label", habit.name + " on " + key);
+        cell.addEventListener("click", function () {
+          if (habit.days[key]) { delete habit.days[key]; } else { habit.days[key] = true; }
+          save(); renderTape(); renderTiles();
+        });
+        td.appendChild(cell);
+        tr.appendChild(td);
+      });
+
+      var run = streak(habit);
+      var runCell = document.createElement("td");
+      runCell.className = "streak-n" + (run >= 3 ? " hot" : "");
+      runCell.textContent = run;
+      tr.appendChild(runCell);
+
+      table.appendChild(tr);
+    });
+  }
+
+  function renderGoals() {
+    var host = document.getElementById("goals");
+    host.innerHTML = "";
+
+    state.goals.forEach(function (goal) {
+      var pct = goal.target ? Math.min(100, Math.round((goal.current / goal.target) * 100)) : 0;
+
+      var wrap = document.createElement("div");
+      wrap.className = "goal";
+
+      var top = document.createElement("div");
+      top.className = "goal-top";
+
+      var name = document.createElement("div");
+      name.className = "goal-name";
+      name.contentEditable = "true";
+      name.textContent = goal.name;
+      name.addEventListener("input", function () { goal.name = name.textContent; save(); });
+
+      var n = document.createElement("div");
+      n.className = "goal-n";
+      n.textContent = goal.current + " / " + goal.target;
+
+      top.appendChild(name); top.appendChild(n);
+
+      var bar = document.createElement("div");
+      bar.className = "bar";
+      bar.innerHTML = '<span style="width:' + pct + '%"></span>';
+
+      var ctl = document.createElement("div");
+      ctl.className = "goal-ctl";
+      [["− 1", -1], ["+ 1", 1]].forEach(function (pair) {
+        var b = document.createElement("button");
+        b.className = "step";
+        b.type = "button";
+        b.textContent = pair[0];
+        b.setAttribute("aria-label", (pair[1] > 0 ? "Increase " : "Decrease ") + goal.name);
+        b.addEventListener("click", function () {
+          goal.current = Math.max(0, goal.current + pair[1]);
+          save(); renderGoals(); renderTiles();
+        });
+        ctl.appendChild(b);
+      });
+
+      var kill = document.createElement("button");
+      kill.className = "step";
+      kill.type = "button";
+      kill.textContent = "remove";
+      kill.setAttribute("aria-label", "Remove goal: " + goal.name);
+      kill.addEventListener("click", function () {
+        state.goals = state.goals.filter(function (g) { return g.id !== goal.id; });
+        save(); renderGoals(); renderTiles();
+      });
+      ctl.appendChild(kill);
+
+      wrap.appendChild(top); wrap.appendChild(bar); wrap.appendChild(ctl);
+      host.appendChild(wrap);
+    });
+
+    var add = document.createElement("input");
+    add.className = "add";
+    add.placeholder = "Add a goal, then press return";
+    add.setAttribute("aria-label", "Add a goal");
+    add.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || !add.value.trim()) return;
+      state.goals.push({ id: uid(), name: add.value.trim(), current: 0, target: 10 });
+      save(); renderGoals(); renderTiles();
+    });
+    host.appendChild(add);
+  }
+
+  function renderGithub() {
+    var tag = document.getElementById("gh-tag");
+    var list = document.getElementById("gh-list");
+    list.innerHTML = "";
+
+    if (!GITHUB.synced) {
+      tag.textContent = "not synced";
+      list.innerHTML = '<li><span class="empty">Waiting for the first morning sync. ' +
+        'Until then this panel stays empty.</span></li>';
+      return;
+    }
+
+    var age = Math.round((Date.now() - new Date(GITHUB.synced).getTime()) / 3600000);
+    tag.textContent = age < 1 ? "synced just now"
+      : age < 48 ? "synced " + age + "h ago"
+      : "synced " + Math.round(age / 24) + "d ago";
+
+    if (!GITHUB.pulls.length) {
+      list.innerHTML = '<li><span class="empty">No open pull requests. ' +
+        'Nothing waiting on you in ' + GITHUB.repo + ".</span></li>";
+      return;
+    }
+
+    GITHUB.pulls.forEach(function (pr) {
+      var li = document.createElement("li");
+      var wrap = document.createElement("div");
+      wrap.className = "loop-text";
+
+      var a = document.createElement("a");
+      a.className = "gh-link";
+      a.href = pr.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = pr.title;
+
+      var meta = document.createElement("span");
+      meta.className = "gh-meta";
+      meta.textContent = "#" + pr.number + " · " + pr.branch;
+
+      wrap.appendChild(a);
+      wrap.appendChild(meta);
+      li.appendChild(wrap);
+      list.appendChild(li);
+    });
+  }
+
+  function renderAll() {
+    renderStamp(); renderGithub(); renderTiles(); renderLoops(); renderTape(); renderGoals();
+  }
+
+  // ---------------------------------------------------------- interaction
+
+  var focusEl = document.getElementById("focus-text");
+  focusEl.textContent = state.focus || "";
+  focusEl.addEventListener("input", function () {
+    state.focus = focusEl.textContent;
+    save();
+  });
+
+  document.getElementById("loop-add").addEventListener("keydown", function (e) {
+    var input = e.currentTarget;
+    if (e.key !== "Enter" || !input.value.trim()) return;
+    state.loops.push({ id: uid(), text: input.value.trim(), done: false });
+    input.value = "";
+    save(); renderLoops(); renderTiles();
+  });
+
+  document.getElementById("habit-add").addEventListener("keydown", function (e) {
+    var input = e.currentTarget;
+    if (e.key !== "Enter" || !input.value.trim()) return;
+    state.habits.push({ id: uid(), name: input.value.trim(), days: {} });
+    input.value = "";
+    save(); renderTape(); renderTiles();
+  });
+
+  var toast = document.getElementById("toast");
+  var toastTimer;
+  function say(msg, bad) {
+    toast.textContent = msg;
+    toast.className = "show" + (bad ? " bad" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.className = ""; }, 3200);
+  }
+
+  document.getElementById("btn-export").addEventListener("click", function () {
+    var name = "daily-ledger-" + iso(new Date()) + ".json";
+    var body = JSON.stringify(state, null, 2);
+
+    if (!window.claude || !window.claude.downloads) {
+      say("Saving is not available in this view.", true);
+      return;
+    }
+
+    window.claude.downloads.save({ filename: name, data: body })
+      .then(function () { say("Exported " + name); })
+      .catch(function (err) {
+        var code = err && err.code;
+        if (code === "declined") { say("Export cancelled."); }
+        else if (code === "rate_limited") { say("A prompt is already open — try again.", true); }
+        else if (code === "too_large") { say("Ledger is too large to export.", true); }
+        else { say("Export failed. Try again in a moment.", true); }
+      });
+  });
+
+  var fileIn = document.getElementById("file-in");
+  document.getElementById("btn-import").addEventListener("click", function () { fileIn.click(); });
+
+  fileIn.addEventListener("change", function () {
+    var file = fileIn.files && fileIn.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var next = JSON.parse(String(reader.result));
+        if (!next || !Array.isArray(next.loops)) throw new Error("shape");
+        state = next;
+        ["loops", "habits", "goals"].forEach(function (k) {
+          if (!Array.isArray(state[k])) state[k] = [];
+        });
+        focusEl.textContent = state.focus || "";
+        save(); renderAll();
+        say("Imported " + file.name);
+      } catch (e) {
+        say("That file is not a ledger export.", true);
+      }
+      fileIn.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  renderAll();
+})();
+</script>
