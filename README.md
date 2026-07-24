@@ -61,6 +61,52 @@ python3 journal.py --log demo.csv stats
 P/L is `(exit - entry) * size` for longs and the negative of that for shorts, expressed
 in units of the quote currency.
 
+## Backtesting
+
+`backtest.py` replays a strategy over historical bars and reports what it would have
+done. Bars are a CSV with `timestamp,open,high,low,close`:
+
+```bash
+python3 backtest.py eurusd.csv --fast 10 --slow 30 --spread 0.0002
+```
+
+**Every fill is charged the spread**, and this is the point of the whole thing. Here is
+the same strategy over the same 2,000 bars, run twice:
+
+| Spread          | Trades | Win rate | Total P/L | Profit factor |
+| --------------- | ------ | -------- | --------- | ------------- |
+| 0 (unrealistic) | 73     | 37.0%    | -40.30    | 0.93          |
+| 2 pips (real)   | 73     | 35.6%    | -186.30   | 0.72          |
+
+The difference is exactly 73 trades × 2 pips × 10,000 units = 146.00. A backtest that
+skips costs will tell you a losing strategy is nearly breakeven. Most published retail
+backtests skip costs.
+
+### Writing a strategy
+
+Subclass `Strategy` and return the position you want to hold — `LONG`, `SHORT`, or
+`FLAT`. The engine works out the trades:
+
+```python
+from strategy import Strategy, LONG, FLAT
+
+class BuyTheDip(Strategy):
+    name = "buy-the-dip"
+
+    def on_bar(self, bar, history):
+        if len(history) < 20:
+            return FLAT
+        average = sum(b.close for b in history[-20:]) / 20
+        return LONG if bar.close < average * 0.999 else FLAT
+```
+
+`history` ends at the current bar, and that is all a strategy is allowed to see. Peeking
+at future bars — lookahead bias — is the fastest way to build a backtest that lies to
+you, so the engine never hands them over.
+
+`MovingAverageCross` ships as a reference implementation. It is there because it is easy
+to test, not because it makes money — as the table above shows, it doesn't.
+
 ## Running the tests
 
 ```bash
